@@ -170,15 +170,9 @@ catalogs:
     '@effect/vitest':
       specifier: 4.2.0
       version: 4.2.0
-    '@types/node':
-      specifier: 24.12.4
-      version: 24.12.4
     effect:
       specifier: 4.2.0
       version: 4.2.0
-    vite:
-      specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
-      version: 8.3.8001
     vite-plus:
       specifier: 1.8.0
       version: 1.8.0
@@ -208,7 +202,7 @@ importers:
         specifier: 7.3.1
         version: 7.3.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.12.4)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.59.1)
       '@types/node':
-        specifier: 'catalog:'
+        specifier: 24.12.4
         version: 24.12.4
       knip:
         specifier: 6.34.0
@@ -223,10 +217,10 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       vite:
-        specifier: 'catalog:'
+        specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.12.4)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)'
       vite-plus:
-        specifier: 'catalog:'
+        specifier: 1.8.0
         version: 1.8.0(@types/node@24.12.4)(@vitest/ui@5.1.1)(jiti@2.7.0)(playwright@1.65.1)(svelte@5.59.1)(typescript@6.0.3)(yaml@2.9.1)
 
   oxlint-plugin-suite-shell:
