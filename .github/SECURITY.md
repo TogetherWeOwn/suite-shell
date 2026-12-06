@@ -1,8 +1,9 @@
 # Security policy
 
-Report security vulnerabilities affecting suite-shell to
-[TODO(owner) CI_SECURITY_EMAIL](mailto:TODO(owner) CI_SECURITY_EMAIL). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Report security vulnerabilities affecting suite-shell privately through GitHub:
+[report a vulnerability](https://github.com/TogetherWeOwn/suite-shell/security/advisories/new). Please do not open a
+public issue, and do not disclose them publicly until we have had a reasonable opportunity to
+investigate and remediate them.
 
-See the [full security policy](https://github.com/TogetherWeOwn/suite-shell/security/policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+Include what you found, how to reproduce it and the impact you expect. Only the current
+`main` branch is supported.
