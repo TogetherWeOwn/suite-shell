@@ -8,7 +8,7 @@ suite-shell is the shared Svelte 5 navigation for the Riaklo suite: a top bar, a
 - Accessibility is a gate, not a goal: keyboard behavior and the axe check in light and dark mode.
 - The shell presents and the host acts; sessions, routing, and sign-out stay in the host app.
 
-## A note from TODO(owner): owner first name
+## A note from Ricky
 
 I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
 
