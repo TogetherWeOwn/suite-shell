@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Exported types are part of our contracts even before they have consumers.
+  "rules": { "types": "off", "nsTypes": "off" },
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tests/**/*.{ts,svelte}",
+        "scripts/*.ts",
+        "*.config.ts",
+        "tests/fixture/vite.config.ts",
+      ],
+      "project": [
+        "src/**/*.{ts,svelte}",
+        "tests/**/*.{ts,svelte}",
+        "scripts/**/*.ts",
+        "*.config.ts",
+      ],
+    },
+    "oxlint-plugin-suite-shell": {
+      // Rule tests run through the root Vite+ config, which knip does not read.
+      "entry": ["index.ts!", "rules/*.test.ts"],
+      // test/ holds the rule-test harness, so production mode leaves it out.
+      "project": ["**/*.ts!", "!test/**!"],
+    },
+  },
+}

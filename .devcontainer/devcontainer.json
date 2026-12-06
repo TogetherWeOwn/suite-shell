@@ -1,0 +1,34 @@
+// Dev container for suite-shell. Mirrors CI (ubuntu-24.04, Node 24) and the
+// canonical setup in docs/operations/00_development.md: global `vp`, `vp i`.
+{
+  "name": "suite-shell",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "24"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "mounts": [
+    // vp keeps the pnpm store under ~/.cache/pnpm; a volume keeps installs
+    // across container rebuilds.
+    "source=suite-shell-pnpm-store,target=/home/vscode/.cache/pnpm,type=volume",
+    "source=suite-shell-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "onCreateCommand": "bash .devcontainer/on-create.sh",
+  "updateContentCommand": "bash .devcontainer/update-content.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["oxc.oxc-vscode", "svelte.svelte-vscode"],
+      "settings": {
+        "files.watcherExclude": {
+          "**/.repos/**": true
+        },
+        "search.exclude": {
+          "**/.repos": true
+        }
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

@@ -1,0 +1,6 @@
+---
+description: Cloud agent setup
+alwaysApply: true
+---
+
+Install Vite+ (`vp`), then run `vp i` and `vp exec playwright install --with-deps chromium` from the repository root. Use Node.js 24. `vp run dev` serves the component fixture; `vp run -r test` runs the unit and browser tests. After changing `src/`, run `vp run build` and commit `dist/`.
