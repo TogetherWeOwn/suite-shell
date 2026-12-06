@@ -25,5 +25,4 @@ showToolCalls: true
 - Destinations go through `createAppRegistry`; never accept an unvalidated URL.
 - A `src/` change ships with the matching `dist/` from `vp run build`.
 - New public components, types, or CSS files are exported from `src/index.ts` or `package.json` `exports`.
-
-TODO(owner): further conventions a reviewer agent must enforce, one bullet each.
+- No new runtime dependencies; the shell ships Svelte components, CSS and nothing else.

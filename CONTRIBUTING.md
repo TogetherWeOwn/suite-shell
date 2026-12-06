@@ -1,6 +1,17 @@
 # Contributing
 
-suite-shell is the shared navigation for the Riaklo suite apps. TODO(owner): who the project is for and what help is wanted.
+suite-shell is the shared navigation for the Riaklo suite apps.
+
+suite-shell is built and maintained by a small team with a clear vision. We are much more bottlenecked by review
+capacity than by ideas or code. So who should contribute? People building on the suite and hitting specific
+bugs, especially keyboard, screen reader or theme bugs, that haven't been addressed by us in a meaningful way.
+
+Things we are explicitly NOT interested in (and we will auto close):
+
+- New features (vouched contributors have [an exception](#vouched-features))
+- Redesigns and new themes
+- Sessions, routing or backend calls inside the shell
+- Options for one app's needs that the other apps do not share
 
 ## The best way to help
 
@@ -36,7 +47,8 @@ A maintainer can ask you to open a PR that is not a bug fix. Link the request.
 <a id="vouched-features"></a>
 
 Vouched contributors in [.github/VOUCHED.td](.github/VOUCHED.td) can also open a small, focused
-feature PR without a request. Everything else on the list above is still closed: TODO(owner): kinds of change the project does not want.
+feature PR without a request. Everything else on the list above is still closed: redesigns, sessions
+or routing in the shell, and options for one app.
 
 You can have 3 of these feature PRs open. A fourth is closed. Get one merged or closed, then open it
 again. Bug fix PRs do not count.

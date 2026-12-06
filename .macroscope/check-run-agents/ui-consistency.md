@@ -11,5 +11,4 @@ Review shell UI changes for consistency with the existing components.
 - Light and dark must both work, and `data-suite-theme` must still override the system theme without restyling host controls.
 - Panels fit a 320px viewport and scroll when their contents exceed the available height.
 - Interactive elements keep visible focus, accessible names that match their visible labels, and the existing keyboard model (arrows and Home/End in the switcher grid, Escape returns focus to the trigger).
-
-TODO(owner): any further visual rules (spacing, typography, motion).
+- Motion is short and respects `prefers-reduced-motion`; no decorative animation.

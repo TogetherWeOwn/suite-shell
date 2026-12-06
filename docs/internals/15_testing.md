@@ -8,7 +8,10 @@
 
 ## What to test
 
-TODO(owner): the keep bar for new tests, and what is not worth testing.
+- **Proof is not a permanent test.** Every fix needs proof in the PR: a repro, a temporary test, or before/after captures. Zero new tests is a valid outcome for a narrow fix.
+- **Keep bar.** Commit a new test only when it catches a realistic regression that types, lint and existing tests miss, and either a user would hit it in every suite app or it guards keyboard and screen reader behaviour, the axe gate, theme isolation, or registry URL checks.
+- **Leave out:** copy, spacing and colour tweaks (captures are the proof), what types guarantee, and dev tooling.
+- **Extend before you add.** Add a case to `tests/shell.spec.ts` or `tests/registry.test.ts` before writing a new file. Browser tests are slow; logic gets a unit test.
 
 ## Running
 

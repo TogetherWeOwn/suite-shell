@@ -7,7 +7,6 @@ suite-shell is the shared Svelte 5 navigation for the Riaklo suite: a top bar, a
 - Every suite app gets the same navigation without depending on another app's code.
 - Accessibility is a gate, not a goal: keyboard behavior and the axe check in light and dark mode.
 - The shell presents and the host acts; sessions, routing, and sign-out stay in the host app.
-- TODO(owner): rank these, or replace them with the project's own priorities.
 
 ## A note from TODO(owner): owner first name
 
@@ -17,11 +16,11 @@ Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to ho
 
 The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
 
-TODO(owner): how the owner wants agents to work in this repo.
+Of note: Most suite-shell changes come from AI agents running in T3 Code on a shared machine that also runs other projects' dev servers and agents. Be careful with processes, ports and data that are not yours. Every suite app ships this package, so a change here lands everywhere: when you find a problem, fix its cause here rather than working around it in one app.
 
 ## Terminology
 
-- **Consumers** are the suite apps that install this package; **users** are the people using those apps. TODO(owner): confirm.
+- **Consumers** are the suite apps that install this package; **users** are the people using those apps. **we / us / maintainers** are Ricky and the agents building the Riaklo suite.
 - Domain terms (shell, registry, host app, console colours): [00_glossary.md](docs/internals/00_glossary.md).
 
 ## The ways to hurt yourself
@@ -49,7 +48,7 @@ See [00_development.md](docs/operations/00_development.md) for setup, the fixtur
 
 - **Ports:** `vp run dev` picks a port from the worktree path; the Playwright preview uses `SUITE_SHELL_TEST_PORT` (default 45537). Set a different one when another checkout is running browser tests.
 - **Process lifecycle:** Start dev servers, and builds from your own shell so they exit with your session—never detach with `systemd-run`, `nohup`, `setsid`, or `tmux` unless asked. Stop background tasks with your harness's own stop.
-- TODO(owner): more agent-specific dev rules.
+- **Consumers:** try a change in the fixture, never by editing a suite app's installed copy of this package.
 - **Extra checkouts:** Put `git worktree add` next to this worktree, not in `/tmp`, and remove it when done.
 
 ## Verifying
