@@ -1,0 +1,12 @@
+packages:
+  - oxlint-plugin-suite-shell
+
+catalog:
+  "@effect/platform-node": 4.2.0
+  "@effect/vitest": 4.2.0
+  effect: 4.2.0
+  vite-plus: 1.8.0
+
+# Unmet peers fail resolution, so a pin outside a dependency's peer range is
+# caught when the lockfile changes instead of scrolling past as a warning.
+strictPeerDependencies: true

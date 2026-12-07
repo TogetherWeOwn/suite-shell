@@ -1,0 +1,4 @@
+interface:
+  display_name: "suite-shell Testing"
+  short_description: "Verify a shell change in a real browser"
+  default_prompt: "Use $test-app to verify the affected flow in the suite-shell fixture in a real browser."

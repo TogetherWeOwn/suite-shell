@@ -4,10 +4,15 @@
   "private": true,
   "description": "Shared Svelte 5 navigation for the Riaklo suite",
   "license": "MIT",
+  "files": [
+    "dist"
+  ],
   "type": "module",
-  "files": ["dist"],
-  "svelte": "./dist/index.js",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "types": "./dist/index.d.ts",
+  "svelte": "./dist/index.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,30 +22,43 @@
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css"
   },
-  "sideEffects": ["**/*.css"],
   "scripts": {
-    "lint": "eslint .",
+    "prepare": "vp config --no-agent",
+    "dev": "node scripts/dev-runner.ts",
+    "build": "svelte-package -i src -o dist",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts && playwright test",
-    "build": "svelte-package -i src -o dist"
+    "tc": "vp run -r --cache --concurrency-limit 4 typecheck",
+    "check:changed": "node scripts/check-changed.ts",
+    "lint": "vp lint --report-unused-disable-directives",
+    "knip": "knip",
+    "knip:check": "node scripts/knip-check.ts",
+    "knip:production": "knip --production",
+    "test": "vp test run --project root && playwright test",
+    "test:cached": "node scripts/test-cached.ts",
+    "fmt": "vp fmt",
+    "fmt:check": "vp fmt --check",
+    "sync:repos": "node scripts/sync-reference-repos.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@coderabbitai/config": "1.2.0",
+    "@effect/tsgo": "0.67.1",
+    "@playwright/test": "1.65.1",
+    "@sveltejs/package": "3.0.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "24.12.4",
+    "knip": "6.34.0",
+    "svelte": "5.59.1",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vite-plus": "1.8.0"
   },
   "peerDependencies": {
     "svelte": "^5.20.0"
   },
-  "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.1",
-    "@sveltejs/package": "3.0.3",
-    "@sveltejs/vite-plugin-svelte": "7.3.1",
-    "@types/node": "24.19.2",
-    "eslint": "10.15.0",
-    "eslint-plugin-svelte": "3.24.1",
-    "globals": "17.14.0",
-    "svelte": "5.59.1",
-    "svelte-check": "4.7.8",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.73.0",
-    "vite": "8.3.8"
-  }
+  "engines": {
+    "node": "24"
+  },
+  "packageManager": "pnpm@12.14.0"
 }

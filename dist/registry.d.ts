@@ -1,4 +1,4 @@
-export type AppIcon = 'mail' | 'drive' | 'account' | 'docs' | 'sheets';
+export type AppIcon = "mail" | "drive" | "account" | "docs" | "sheets";
 export interface SuiteApp {
     readonly id: string;
     readonly label: string;

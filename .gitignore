@@ -1,0 +1,31 @@
+node_modules
+.bun
+.turbo
+.DS_Store
+*.log
+*.tsbuildinfo
+.env
+.env.local
+build/
+.logs/
+release/
+release-mock/
+.t3
+.idea/
+# Playwright output and the browser-test fixture build
+/tests/fixture/dist/
+playwright-report/
+test-results/
+.svelte-kit/
+node_modules/
+.alchemy/
+*.log
+.env*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# pnpm content-addressable store; never belongs in the repo.
+.pnpm-store/
+

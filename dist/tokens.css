@@ -8,8 +8,8 @@
 }
 
 :root,
-[data-suite-theme='light'],
-[data-suite-theme='system'] {
+[data-suite-theme="light"],
+[data-suite-theme="system"] {
   --suite-color-scheme: light;
   --suite-color-bg: #ffffff;
   --suite-color-band: #f6f6f3;
@@ -34,8 +34,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme='light'], [data-suite-theme='light'])),
-  [data-suite-theme='system'] {
+  :root:where(:not([data-theme="light"], [data-suite-theme="light"])),
+  [data-suite-theme="system"] {
     --suite-color-scheme: dark;
     --suite-color-bg: #0f100f;
     --suite-color-band: #141614;
@@ -60,8 +60,8 @@
   }
 }
 
-:root:where([data-theme='dark']:not([data-suite-theme='light'], [data-suite-theme='system'])),
-[data-suite-theme='dark'] {
+:root:where([data-theme="dark"]:not([data-suite-theme="light"], [data-suite-theme="system"])),
+[data-suite-theme="dark"] {
   --suite-color-scheme: dark;
   --suite-color-bg: #0f100f;
   --suite-color-band: #141614;
