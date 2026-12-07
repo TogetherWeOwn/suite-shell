@@ -6,7 +6,7 @@ The [MIT License](./LICENSE) in this repository applies **only to the source cod
 
 TWO Gaming LLC owns the following marks and brand assets, whether registered or unregistered:
 
-- The name **suite-shell**TODO(owner): and any logos or wordmarks.
+- The names **suite-shell** and **Riaklo**, and any logos, wordmarks and app icons used for them.
 
 ## Forks and derivative projects
 
@@ -26,7 +26,9 @@ Using the suite-shell name, wordmark, logo, icons, or branding in your own proje
 
 The only official suite-shell websites and distributions are:
 
-- Websites: TODO(owner): official domains and accounts.
+- Source: the Git tags of [TogetherWeOwn/suite-shell](https://github.com/TogetherWeOwn/suite-shell). The package is not published on npm.
+- Websites: [riaklo.com](https://riaklo.com) and the Riaklo apps on its subdomains.
+- Accounts: the [TogetherWeOwn](https://github.com/TogetherWeOwn) organization on GitHub and the TWO Discord server.
 
 ## Contact
 
