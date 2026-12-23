@@ -1,6 +1,6 @@
 ---
 name: test-app
-description: Verify a suite-shell change in a real browser. Use after changing a component, the registry, or the styles, before handing back.
+description: Verify a suite-shell change in a real browser. Use after changing a component, the registry, or the styles.
 ---
 
 # Test suite-shell
@@ -11,5 +11,3 @@ description: Verify a suite-shell change in a real browser. Use after changing a
 4. Check light and dark (`data-suite-theme` on an ancestor, or the system theme) and a narrow viewport (320px).
 5. Run `vp exec playwright test` for the production-build browser suite and the axe gate.
 6. If you changed `src/`, run `vp run build` and include the updated `dist/`.
-
-Report what you checked, in which theme and viewport, and anything that looked wrong.
