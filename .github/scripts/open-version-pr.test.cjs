@@ -35,17 +35,18 @@ const save = () => fs.writeFileSync(process.env.FAKE_GH_STATE, JSON.stringify(st
 const fail = (message) => { save(); console.error(message); process.exit(1); };
 if (group !== "pr") fail("unexpected gh " + group);
 if (command === "list") {
-  const open = state.prs.filter((pr) => pr.head === flag("--head") && pr.base === flag("--base"));
-  console.log(JSON.stringify(open));
+  const matches = (pr) => ["head", "base", "state"].every((name) => pr[name] === flag("--" + name));
+  console.log(JSON.stringify(state.prs.filter(matches)));
 } else if (command === "create") {
   state.creates = (state.creates ?? 0) + 1;
   const url = "https://github.test/pull/" + (state.prs.length + 1);
   if (state.creates === state.otherRunOpensAt) {
-    state.prs.push({ url, isCrossRepository: false, head: flag("--head"), base: flag("--base") });
+    const [head, base] = [flag("--head"), flag("--base")];
+    state.prs.push({ url, isCrossRepository: false, state: "open", head, base });
     fail("a pull request for this branch already exists");
   }
   if (state.failCreates > 0) { state.failCreates -= 1; fail("HTTP 502"); }
-  const pr = { url, isCrossRepository: false };
+  const pr = { url, isCrossRepository: false, state: "open" };
   for (const name of ["head", "base", "title", "body"]) pr[name] = flag("--" + name);
   state.prs.push(pr);
   if (state.loseReply) { state.loseReply = false; fail("connection reset"); }
@@ -94,7 +95,7 @@ function setup(t, gh = {}) {
     git("add", "--force", file);
     git("commit", "--quiet", "--message", `change ${file}`);
   };
-  const run = () =>
+  const run = (version = VERSION) =>
     spawnSync(process.execPath, [SCRIPT], {
       cwd: work,
       encoding: "utf8",
@@ -106,19 +107,42 @@ function setup(t, gh = {}) {
         PATH: `${join(dir, "bin")}${delimiter}${process.env.PATH}`,
         FAKE_GH_STATE: statePath,
         PR_RETRY_MS: "1",
-        RELEASE_TAG: TAG,
-        RELEASE_VERSION: VERSION,
+        RELEASE_TAG: `v${version}`,
+        RELEASE_VERSION: version,
         GITHUB_SERVER_URL: "https://github.test",
         GITHUB_REPOSITORY: "owner/repo",
         GITHUB_RUN_ID: "42",
       },
     });
   const pulls = () => JSON.parse(fs.readFileSync(statePath, "utf8")).prs;
-  const applyVersion = () =>
-    execFileSync(process.execPath, [".github/scripts/set-release-version.cjs", VERSION], {
+  const closePull = (url) => {
+    const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
+    state.prs.find((pr) => pr.url === url).state = "closed";
+    fs.writeFileSync(statePath, JSON.stringify(state));
+  };
+  const applyVersion = (version = VERSION) =>
+    execFileSync(process.execPath, [".github/scripts/set-release-version.cjs", version], {
       cwd: work,
     });
-  return { applyVersion, commit, git, pulls, remote, run, work };
+  const recordOnMain = (version) => {
+    git("checkout", "--quiet", "main");
+    applyVersion(version);
+    git("commit", "--quiet", "--all", "--message", `record ${version}`);
+    git("push", "--quiet", "origin", "main");
+  };
+  const recordedAt = (commit) => JSON.parse(git("show", `${commit}:package.json`)).version;
+  return {
+    applyVersion,
+    closePull,
+    commit,
+    git,
+    pulls,
+    recordedAt,
+    recordOnMain,
+    remote,
+    run,
+    work,
+  };
 }
 
 function assertSucceeded(result) {
@@ -155,12 +179,105 @@ test("puts the version on its own branch, opens one pull request and leaves main
 
 test("does nothing when main already records the version", (t) => {
   const repo = setup(t);
-  repo.applyVersion();
-  repo.git("commit", "--quiet", "--all", "--message", "record");
-  repo.git("push", "--quiet", "origin", "main");
+  repo.recordOnMain(VERSION);
   assertSucceeded(repo.run());
   assert.equal(repo.remote(BRANCH), "");
   assert.deepEqual(repo.pulls(), []);
+});
+
+function assertProposesNothing(t, { recorded, released }) {
+  const repo = setup(t);
+  repo.recordOnMain(recorded);
+  const refs = repo.git("ls-remote", "origin");
+  assertSucceeded(repo.run(released));
+  assert.equal(repo.git("ls-remote", "origin"), refs, "nothing was pushed");
+  assert.deepEqual(repo.pulls(), []);
+}
+
+function assertProposes(t, { recorded, released }) {
+  const repo = setup(t);
+  repo.recordOnMain(recorded);
+  assertSucceeded(repo.run(released));
+  assert.equal(repo.recordedAt(repo.remote(`release/record-v${released}`)), released);
+  assert.equal(repo.pulls().length, 1);
+}
+
+test("proposes nothing for a release older than the version on main", (t) => {
+  assertProposesNothing(t, { recorded: "1.2.0", released: "1.1.0" });
+});
+
+test("compares version parts as numbers when the release is older", (t) => {
+  assertProposesNothing(t, { recorded: "1.10.0", released: "1.9.0" });
+});
+
+test("compares version parts as numbers when the release is newer", (t) => {
+  assertProposes(t, { recorded: "1.9.0", released: "1.10.0" });
+});
+
+test("a suffixed version is older than the plain version it leads to", (t) => {
+  assertProposesNothing(t, { recorded: "1.2.0", released: "1.2.0-rc.1" });
+  assertProposes(t, { recorded: "1.2.0-rc.1", released: "1.2.0" });
+});
+
+test("suffixes of one version compare by number", (t) => {
+  assertProposesNothing(t, { recorded: "1.2.0-rc.10", released: "1.2.0-rc.9" });
+  assertProposes(t, { recorded: "1.2.0-rc.9", released: "1.2.0-rc.10" });
+});
+
+test("a re-run that became stale does not reopen the version pull request someone closed", (t) => {
+  const repo = setup(t);
+  assertSucceeded(repo.run("1.1.0"));
+  repo.closePull("https://github.test/pull/1");
+  repo.recordOnMain("1.2.0");
+  const [refs, pulls] = [repo.git("ls-remote", "origin"), repo.pulls()];
+  assertSucceeded(repo.run("1.1.0"));
+  assert.equal(repo.git("ls-remote", "origin"), refs);
+  assert.deepEqual(repo.pulls(), pulls);
+});
+
+test("a re-run opens a new pull request from the same branch when the earlier one is closed", (t) => {
+  const repo = setup(t);
+  assertSucceeded(repo.run());
+  const tip = repo.remote(BRANCH);
+  repo.closePull("https://github.test/pull/1");
+  assertSucceeded(repo.run());
+  const third = repo.run();
+  assertSucceeded(third);
+  assert.match(third.stdout, /https:\/\/github\.test\/pull\/2$/m, "the open one is reused");
+  assert.equal(repo.remote(BRANCH), tip);
+  assert.deepEqual(
+    repo.pulls().map((pr) => pr.state),
+    ["closed", "open"],
+  );
+});
+
+// The commands are the ones in docs/operations/03_release.md, "Two version pull requests overlap".
+test("a newer version branch that conflicts after an older one merged is recovered by a merge", (t) => {
+  const repo = setup(t);
+  assertSucceeded(repo.run("1.2.0"));
+  const branch = "release/record-v1.2.0";
+  const conflicting = repo.remote(branch);
+  repo.recordOnMain("1.1.0");
+  assertSucceeded(repo.run("1.2.0"));
+  assert.equal(repo.remote(branch), conflicting, "a re-run reuses the conflicting branch");
+
+  repo.git("fetch", "--quiet", "origin");
+  repo.git("switch", "--quiet", "--detach", `origin/${branch}`);
+  assert.throws(() => repo.git("merge", "--no-commit", "origin/main"));
+  assert.equal(repo.git("diff", "--name-only", "--diff-filter=U"), "package.json");
+  repo.git("checkout", "origin/main", "--", "package.json");
+  repo.applyVersion("1.2.0");
+  repo.git("commit", "--quiet", "--all", "--message", "merge main");
+  repo.git("push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
+
+  const recovered = repo.remote(branch);
+  assertSucceeded(repo.run("1.2.0"));
+  assert.equal(repo.remote(branch), recovered);
+  assert.equal(repo.recordedAt(recovered), "1.2.0");
+  assert.equal(repo.git("diff", "--name-only", "origin/main", recovered), "package.json");
+  repo.git("merge-base", "--is-ancestor", conflicting, recovered);
+  repo.git("merge-base", "--is-ancestor", "origin/main", recovered);
+  assert.equal(repo.pulls().length, 1);
 });
 
 test("a second run keeps the branch and pull request, even after main moved", (t) => {
@@ -239,7 +356,7 @@ test("refuses a branch that holds anything else and leaves it as it was", (t) =>
 });
 
 test("a fork's pull request from the same branch name does not count", (t) => {
-  const fork = { url: "https://github.test/pull/1", isCrossRepository: true };
+  const fork = { url: "https://github.test/pull/1", isCrossRepository: true, state: "open" };
   const repo = setup(t, { prs: [{ ...fork, head: BRANCH, base: "main" }] });
   assertSucceeded(repo.run());
   assert.equal(repo.pulls().filter((pr) => !pr.isCrossRepository).length, 1);
