@@ -42,9 +42,27 @@ After a stable release, open the pull request that `finalize` prints.
 1. Select **Approve workflows to run**. GitHub holds CI because a workflow opened the pull request, and drops the held runs after 30 days.
 2. Review and merge it like any other change. If `main` already records a later version, close it instead.
 
+`finalize` opens nothing when `main` already records the same version or a later one. It cannot see a later version that merges after it opened the pull request, so check before you merge.
+
+### Two version pull requests overlap
+
+Merge only the newest one and close the others. If an older one merged first, the newest conflicts in `package.json`. A re-run of `finalize` does not fix that, because it reuses the branch. Merge `main` into the branch instead. This keeps every commit on it and needs no force push. For the release `X.Y.Z`:
+
+```sh
+git fetch origin
+git switch --detach origin/release/record-vX.Y.Z
+git merge --no-commit origin/main
+git checkout origin/main -- package.json
+node .github/scripts/set-release-version.cjs X.Y.Z
+git commit --all --message "chore(release): merge main into the vX.Y.Z record"
+git push origin HEAD:refs/heads/release/record-vX.Y.Z
+```
+
+Start from a clean checkout. The merge reports the conflict in `package.json`, and the next command resolves it. If another file conflicts, run `git merge --abort` and ask whoever changed the branch. If the push is rejected, someone else updated the branch, so start again from `git fetch`.
+
 ## Recovering
 
 - A running release is never cancelled by a newer run. Fix the cause and re-run the failed jobs.
 - A release stuck as a draft holds no tag. Delete it and start again.
-- If `finalize` fails, re-run the failed jobs. The new attempt picks up the branch and the pull request that already exist, then posts the Discord announcement. If `finalize` reports that the branch holds other changes, delete or rename that branch first.
+- If `finalize` fails, re-run the failed jobs. The new attempt picks up the branch and the open pull request that already exist, then posts the Discord announcement. If the pull request was closed and `main` still records an older version, it opens a new one from the same branch. If `finalize` reports that the branch holds other changes, rename that branch first, which keeps its commits.
 - If `finalize` still cannot open the pull request, open one by hand from `release/record-<tag>` to `main`.

@@ -4,6 +4,7 @@ const { execFileSync } = require("node:child_process");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
+const { compareNumbers } = require("./resolve-release.cjs");
 
 const BASE = "main";
 const PR_ATTEMPTS = 3;
@@ -22,6 +23,18 @@ function run(command, args, options = {}) {
 
 const git = (...args) => run("git", args);
 const treeOf = (commit) => git("rev-parse", `${commit}^{tree}`);
+
+// 1.9.0 < 1.10.0-rc.9 < 1.10.0-rc.10 < 1.10.0
+function isOlder(version, recorded) {
+  const [left, right] = [version, recorded].map((text) => {
+    const [, core, suffix] = /^(\d+\.\d+\.\d+)(.*)$/.exec(text);
+    return { core: core.split(".").map(Number), suffix };
+  });
+  const byCore = compareNumbers(left.core, right.core);
+  if (byCore !== 0) return byCore < 0;
+  if (!left.suffix || !right.suffix) return Boolean(left.suffix) && !right.suffix;
+  return left.suffix.localeCompare(right.suffix, "en", { numeric: true }) < 0;
+}
 
 // The tree `commit` has once this repository's version script has run on it.
 function versionedTree(commit, version) {
@@ -92,6 +105,11 @@ async function main(env) {
 
   git("fetch", "--quiet", "origin", `+refs/heads/${BASE}:refs/remotes/origin/${BASE}`);
   const base = git("rev-parse", `refs/remotes/origin/${BASE}`);
+  const recorded = JSON.parse(git("show", `${base}:package.json`)).version;
+  if (isOlder(version, recorded)) {
+    console.log(`${BASE} already records ${recorded}, which is later than ${version}.`);
+    return;
+  }
   const tree = versionedTree(base, version);
   if (tree === treeOf(base)) {
     console.log(`${BASE} already records ${version}.`);
@@ -103,7 +121,7 @@ async function main(env) {
     git("fetch", "--quiet", "origin", `refs/heads/${branch}`);
     if (!holdsOnlyVersion(tip, base, version)) {
       throw new Error(
-        `${branch} holds changes other than version ${version}. Nothing was pushed. Delete or rename that branch, then re-run this job.`,
+        `${branch} holds changes other than version ${version}. Nothing was pushed. Rename that branch to keep its work, then re-run this job.`,
       );
     }
     console.log(`Reusing ${branch} at ${tip}.`);
