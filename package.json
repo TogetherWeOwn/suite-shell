@@ -26,6 +26,7 @@
     "prepare": "vp config --no-agent",
     "dev": "node scripts/dev-runner.ts",
     "build": "svelte-package -i src -o dist",
+    "pack": "mkdir -p packed && npm pack --pack-destination packed .",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "tc": "vp run -r --cache --concurrency-limit 4 typecheck",
     "check:changed": "node scripts/check-changed.ts",

@@ -19,6 +19,7 @@ vp check            # format and lint
 vp run knip:check   # unused files, exports, and dependencies
 vp run -r typecheck # svelte-check for the package, effect-tsgo for the lint plugin
 vp run build        # svelte-package src -> dist
+vp run pack         # npm pack -> packed/suite-shell-<version>.tgz
 vp run -r test      # Vitest unit tests, then Playwright and axe in Chromium
 ```
 

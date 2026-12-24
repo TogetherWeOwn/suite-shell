@@ -20,7 +20,7 @@ The version comes from the tag and is stamped into the build in memory. Nothing 
 
 ## How consumers get a release
 
-Consumers install the release tag from Git with lifecycle scripts disabled (`npm install --ignore-scripts github:TogetherWeOwn/suite-shell#vX.Y.Z`), so a release is its tag plus the committed `dist/`. CI keeps `dist/` equal to `src/` on every pull request. Nothing is published to npm. Each GitHub release also carries the `npm pack` tarball, with the release version stamped in, and its `SHA256SUMS`.
+Consumers install the release tag from Git with lifecycle scripts disabled (`npm install --ignore-scripts github:TogetherWeOwn/suite-shell#vX.Y.Z`), so a release is its tag plus the committed `dist/`. CI keeps `dist/` equal to `src/` on every pull request. Nothing is published to npm. Each GitHub release also carries the tarball from `vp run pack`, with the release version stamped in, and its `SHA256SUMS`.
 
 The tagged commit still carries the previous version in `package.json`: `finalize` commits the new version after the tag exists.
 
