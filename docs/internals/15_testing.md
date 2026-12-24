@@ -14,4 +14,4 @@
 
 - **Registry rules** (`tests/registry.test.ts`, Vitest): the defaults, adding an app without mutating them, and rejecting duplicate IDs and destinations that are not plain HTTPS URLs.
 - **The shell in a real browser** (`tests/shell.spec.ts`, Playwright in Chromium): keyboard behavior, focus return, the account callback, compiled console colours in a production Vite build, host theme isolation, and the axe gate (no serious or critical violations in either panel, light and dark, at a 320px viewport).
-- **The distribution** (CI): `dist/` matches `src/`, and a Git install with scripts disabled resolves every declared export.
+- **The distribution** (CI): `dist/` matches `src/`, `vp run pack` produces an archive that holds the manifest and every exported file, and a Git install with scripts disabled resolves every declared export.
