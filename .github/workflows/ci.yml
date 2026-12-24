@@ -128,6 +128,18 @@ jobs:
             exit 1
           fi
 
+      - name: Pack the npm tarball
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          vp run pack
+          archive="packed/suite-shell-$(jq -r .version package.json).tgz"
+          contents="$RUNNER_TEMP/tarball"
+          mkdir -p "$contents"
+          tar -xzvf "$archive" -C "$contents"
+          for file in package.json dist/index.js dist/index.d.ts dist/styles.css dist/tokens.css; do
+            test -s "$contents/package/$file"
+          done
+
       # Installs this commit the way consumers do: from Git, scripts disabled.
       - name: Check the Git install without lifecycle scripts
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
