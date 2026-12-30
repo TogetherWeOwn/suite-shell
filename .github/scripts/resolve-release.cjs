@@ -217,6 +217,7 @@ if (require.main === module) main(process.argv.slice(2));
 
 module.exports = {
   VERSION_SCHEME,
+  compareNumbers,
   resolveBaseVersion,
   resolvePreviousTag,
   resolveReleaseMetadata,
