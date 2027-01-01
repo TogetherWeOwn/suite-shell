@@ -1,7 +1,7 @@
 # suite-shell docs
 
-- [Install](./install.md): pin a release tag.
-- [FAQ](./faq.md)
+- [Install](./user/install.md): pin a release tag.
+- [FAQ](./user/faq.md)
 
 ---
 
